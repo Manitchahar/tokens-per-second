@@ -1,0 +1,12 @@
+/* Only loaded by Starlight pages, not by the existing course shell. */
+:root {
+  --sl-color-accent-low: #282a55;
+  --sl-color-accent: #8492fb;
+  --sl-color-accent-high: #d1d7ff;
+  --sl-content-width: 45rem;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #eef1ff;
+  --sl-color-accent: #4453ac;
+  --sl-color-accent-high: #29367d;
+}

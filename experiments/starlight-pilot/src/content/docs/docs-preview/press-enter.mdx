@@ -1,0 +1,46 @@
+---
+title: Follow one AI request
+description: See where the wait comes from, what the model does first, and why the answer appears in pieces.
+prev: false
+next: false
+tableOfContents:
+  minHeadingLevel: 2
+  maxHeadingLevel: 2
+---
+
+import LessonParts from '../../../components/LessonParts.astro';
+
+<LessonParts part="intro" />
+
+You type a question, press Enter, and wait. Then the words appear a little at a time. **Your first win:** use the trace to explain those two moments without guessing.
+
+## Where the wait goes
+
+Imagine a coffee shop. Your order travels to the counter, waits its turn, and is read before the first drink comes out. For a model, **prefill** is reading and processing the prompt. **Decode** is the repeat step that produces the rest of the answer one token at a time. A token is a small piece of text, not always a whole word.
+
+**Predict:** On this simulated request, what takes the biggest share of the wait before the first word: waiting in line, processing the prompt, or generating later tokens?
+
+## Step through the request
+
+Use **Next step**, or jump to steps **5**, **6**, and **7**. Watch the prompt-processing block, the first piece of text appearing, and the repeating generation steps. The numbers are illustrative, not speed guarantees.
+
+<LessonParts part="trace" />
+
+**The two measurements:** time to first token tells you how long it took to start. Time per output token tells you how fast the rest arrived. A slower start does not automatically mean slower streaming.
+
+## Check your understanding
+
+**Check:** How long did this request take to show its first token? Then compare steps 6 and 8: the first token arrives at 245 ms and the last at 620 ms, with 15 intervals between them. What is the mean time per later token? Which pre-first-token phase would you examine first?
+
+<details>
+<summary>Reveal the answer</summary>
+The first token took **245 ms**. The mean gap was **25 ms**: (620 − 245) ÷ 15. The largest segment before that first token was **prompt processing (prefill), 120 ms**, so start your investigation there for this trace. In another request the queue or network could dominate.
+</details>
+
+<LessonParts part="complete" />
+
+## Where to go next
+
+Make these measurements concrete in the next lesson. Return to the full library whenever you want more depth.
+
+<LessonParts part="next" />
