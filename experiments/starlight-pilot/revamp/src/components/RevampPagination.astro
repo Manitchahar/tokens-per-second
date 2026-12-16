@@ -1,0 +1,17 @@
+---
+import DefaultPagination from '@astrojs/starlight/components/Pagination.astro';
+import { currentLesson } from '../routes';
+
+const lesson = currentLesson(Astro.url.pathname);
+---
+{lesson && <div class="revamp-completion not-content">
+  <button type="button" data-revamp-complete aria-pressed="false" hidden>Mark lesson complete</button>
+  <span data-revamp-status role="status"></span>
+  <small>Progress is saved in this browser only.</small>
+</div>}
+<DefaultPagination />
+
+<script>
+  import { initProgress } from '../progress';
+  initProgress();
+</script>

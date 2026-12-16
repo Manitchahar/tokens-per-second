@@ -23,14 +23,26 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            experiments/starlight-pilot/package-lock.json
       - run: npm ci
       - run: npm run build
         env:
           SITE_URL: https://manitchahar.github.io
           BASE_PATH: /tokens-per-second
+      - name: Install Revamp dependencies
+        run: npm ci --prefix experiments/starlight-pilot
+      - name: Build the guided Revamp
+        run: npm run build:revamp --prefix experiments/starlight-pilot
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+      - name: Stage the unchanged course and Revamp separately
+        id: stage-pages
+        run: node experiments/starlight-pilot/scripts/stage-pages.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: ${{ steps.stage-pages.outputs.path }}
 
   deploy:
     if: github.ref == 'refs/heads/zero-to-hero'

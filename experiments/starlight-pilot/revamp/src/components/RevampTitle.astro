@@ -1,0 +1,25 @@
+---
+import DefaultTitle from '@astrojs/starlight/components/PageTitle.astro';
+import { stages } from '../course.mjs';
+import { currentLesson, routeUrl } from '../routes';
+
+const lesson = currentLesson(Astro.url.pathname);
+const stage = lesson && stages.find((item) => item.id === lesson.stage);
+const objective = Astro.locals.starlightRoute.entry.data.description;
+---
+{lesson && stage && <div class="revamp-context not-content" data-revamp-lesson={lesson.id}>
+  <nav aria-label="Course breadcrumb">
+    <a href={routeUrl('')}>Course guide</a><span aria-hidden="true">›</span>
+    <span>Stage {stage.id} · {stage.title}</span><span aria-hidden="true">›</span>
+    <span aria-current="page">{lesson.id === 'capstone' ? 'Capstone' : 'Lesson ' + lesson.id}</span>
+  </nav>
+</div>}
+<DefaultTitle />
+{lesson && stage && <div class="revamp-lessondeck not-content">
+  {objective && <p><strong>By the end:</strong> {objective}</p>}
+  <ul aria-label="Lesson details">
+    <li>~{lesson.minutes} min</li>
+    <li>{lesson.mode}</li>
+    <li>Stage {stage.id} progress: <span data-revamp-stage={stage.id}>0/4 complete</span></li>
+  </ul>
+</div>}

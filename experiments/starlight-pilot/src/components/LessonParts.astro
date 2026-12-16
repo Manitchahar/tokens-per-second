@@ -2,8 +2,8 @@
 import RequestJourney from '@/components/viz/trace/RequestJourney';
 import { url } from '@/site';
 
-interface Props { part: 'intro' | 'trace' | 'complete' | 'next' }
-const { part } = Astro.props;
+interface Props { part: 'intro' | 'trace' | 'complete' | 'next'; eagerTrace?: boolean }
+const { part, eagerTrace = false } = Astro.props;
 ---
 {part === 'intro' && <section class="pilot-start not-content" aria-label="Lesson overview">
   <nav class="pilot-crumb" aria-label="Course breadcrumb">
@@ -39,7 +39,7 @@ const { part } = Astro.props;
       </marker>
     </defs>
   </svg>
-  <RequestJourney client:visible />
+  {eagerTrace ? <RequestJourney client:load /> : <RequestJourney client:visible />}
 </div>}
 {part === 'complete' && <div class="pilot-completion not-content">
   <button class="pilot-button" type="button" data-pilot-completion aria-pressed="false">Mark this lesson complete</button>

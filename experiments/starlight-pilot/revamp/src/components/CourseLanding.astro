@@ -1,0 +1,31 @@
+---
+import { stages, lessons, capstone } from '../course.mjs';
+import { routeUrl } from '../routes';
+---
+<section class="revamp-landing not-content" aria-label="Start the course">
+  <p class="revamp-kicker">20 PRACTICAL LESSONS + CAPSTONE</p>
+  <p class="revamp-lead">Follow one request, run one model, and learn to decide whether an inference change is worth shipping.</p>
+  <p>The first exercise runs right here. No coding, account, or GPU required. Later lessons label their fixture and optional real-GPU tracks.</p>
+  <div class="revamp-actions">
+    <a class="revamp-primary" href={routeUrl(lessons[0].route)}>Start · Follow one request</a>
+    <a class="revamp-secondary" data-revamp-resume hidden href={routeUrl(lessons[0].route)}>Resume</a>
+  </div>
+  <p class="revamp-guide-progress">Overall progress: <span data-revamp-stage="0">0/20 complete</span></p>
+</section>
+<section class="revamp-path not-content" aria-label="Five stages">
+  {stages.map((stage) => {
+    const first = lessons.find((lesson) => lesson.stage === stage.id);
+    return <a class="revamp-stage" href={routeUrl(first.route)}>
+      <span class="revamp-kicker">STAGE {stage.id}</span>
+      <strong>{stage.title}</strong>
+      <span>{stage.proof}</span>
+      <span class="revamp-progress" data-revamp-stage={stage.id}>0/4 complete</span>
+    </a>;
+  })}
+</section>
+<section class="revamp-landing revamp-capstone not-content" aria-label="Capstone">
+  <p class="revamp-kicker">CAPSTONE · AFTER STAGE 5</p>
+  <p class="revamp-lead">{capstone.title}</p>
+  <p>Hand off a short evidence packet: a pinned run, comparison, labeled cases, and a release or rollback decision.</p>
+  <a class="revamp-secondary" href={routeUrl(capstone.route)}>See the capstone brief</a>
+</section>

@@ -8,7 +8,9 @@
   },
   "scripts": {
     "build": "astro build",
-    "preview": "node serve.mjs"
+    "preview": "node serve.mjs",
+    "build:revamp": "node scripts/verify-revamp.mjs && astro build --config ./astro.revamp.config.mjs && node scripts/verify-revamp.mjs --built",
+    "preview:revamp": "astro preview --config ./astro.revamp.config.mjs --host 127.0.0.1 --port 4332"
   },
   "dependencies": {
     "@astrojs/mdx": "8.0.3",
