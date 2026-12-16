@@ -1,20 +1,23 @@
 ---
 import Icon from '../Icon.astro';
-import { colabUrl, url } from '../../site';
+import { url } from '../../site';
+import { colabUrl } from '../../notebooks';
 interface Props { nb: string; title?: string; gpu?: boolean }
 const { nb, title = 'Open the lab notebook', gpu = true } = Astro.props;
+const direct = colabUrl(nb);
 ---
 <div class="colab">
   <div class="cb-text">
     <p class="cb-title"><Icon name="flask" size={18} /> <strong>{title}</strong></p>
     <p class="cb-help">
-      Runs free on Google Colab.{gpu && <> In Colab choose <em>Runtime → Change runtime type → T4 GPU</em> before running.</>}
+      {!direct && <>Download the notebook, then choose <em>File &rarr; Upload notebook</em> in <a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a>. </>}
+      {gpu && <>In Colab choose <em>Runtime &rarr; Change runtime type &rarr; T4 GPU</em> if available. </>}
       Then run the cells top to bottom with <kbd>Shift</kbd>+<kbd>Enter</kbd>.
     </p>
   </div>
   <div class="cb-actions">
-    <a class="btn k-compute" href={colabUrl(nb)} target="_blank" rel="noopener">Open in Colab <Icon name="external" size={15} /></a>
-    <a class="btn ghost" href={url('notebooks/' + nb)} download>Download .ipynb <Icon name="download" size={15} /></a>
+    {direct && <a class="btn k-compute" href={direct} target="_blank" rel="noopener">Open in Colab <Icon name="external" size={15} /></a>}
+    <a class:list={["btn", direct ? "ghost" : "k-compute"]} href={url('notebooks/' + nb)} download>Download .ipynb <Icon name="download" size={15} /></a>
   </div>
 </div>
 
