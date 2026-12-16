@@ -1,0 +1,135 @@
+---
+import RequestJourney from '@/components/viz/trace/RequestJourney';
+import { url } from '@/site';
+
+interface Props { part: 'intro' | 'trace' | 'complete' | 'next' }
+const { part } = Astro.props;
+---
+{part === 'intro' && <section class="pilot-start not-content" aria-label="Lesson overview">
+  <nav class="pilot-crumb" aria-label="Course breadcrumb">
+    <a href={url('learn/')}>Course</a><span aria-hidden="true">›</span>
+    <span>Foundations</span><span aria-hidden="true">›</span>
+    <span aria-current="page">01 · Follow a request</span>
+  </nav>
+  <div class="pilot-outcome">
+    <p class="pilot-eyebrow">FOUNDATIONS / FIRST LESSON · LOCAL PILOT</p>
+    <p>By the end, you can point to the wait before the first token and explain why the rest streams.</p>
+    <ul aria-label="Time and requirements">
+      <li>~8 minutes</li><li>No code required</li><li>Browser only</li>
+    </ul>
+    <a class="pilot-button" href="#step-through-the-request">Try the trace <span aria-hidden="true">↓</span></a>
+  </div>
+</section>}
+{part === 'trace' && <div class="pilot-trace not-content" aria-label="Interactive inference trace">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="tps-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="var(--ground)" />
+        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--idle)" stroke-width="2.2" />
+      </pattern>
+      <pattern id="tps-hatch-red" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="var(--ground)" />
+        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--error)" stroke-width="2.2" />
+      </pattern>
+      <marker id="tps-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </marker>
+      <marker id="tps-arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M1 1.5L8.5 5L1 8.5" fill="none" stroke="var(--text-3)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </marker>
+    </defs>
+  </svg>
+  <RequestJourney client:visible />
+</div>}
+{part === 'complete' && <div class="pilot-completion not-content">
+  <button class="pilot-button" type="button" data-pilot-completion aria-pressed="false">Mark this lesson complete</button>
+  <p>Saved only in this browser, together with your course progress.</p>
+</div>}
+{part === 'next' && <div class="pilot-next not-content">
+  <a class="pilot-next-card" href={url('learn/big-picture/four-numbers/')}>
+    <span class="pilot-eyebrow">NEXT · FOUNDATIONS</span>
+    <strong>The four numbers you will live by <span aria-hidden="true">→</span></strong>
+    <span>Measure the wait, streaming speed, and more.</span>
+  </a>
+  <a class="pilot-library" href={url('learn/')}>Browse the full course map</a>
+</div>}
+
+<script>
+  import { load, setDone } from '@/scripts/progress';
+
+  const originalLessonKey = 'big-picture/press-enter';
+  const button = document.querySelector<HTMLButtonElement>('[data-pilot-completion]');
+  if (button) {
+    const paint = () => {
+      const done = Boolean(load().done[originalLessonKey]);
+      button.setAttribute('aria-pressed', String(done));
+      button.textContent = done ? 'Completed · Undo' : 'Mark this lesson complete';
+    };
+    paint();
+    button.addEventListener('click', () => {
+      setDone(originalLessonKey, !load().done[originalLessonKey]);
+      paint();
+    });
+  }
+</script>
+
+<style>
+  .pilot-start, .pilot-next { margin-block: 1rem 1.65rem; }
+  .pilot-crumb { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; line-height: 1.4; font-size: .875rem; margin-block-end: .8rem; color: var(--sl-color-gray-2); }
+  .pilot-crumb a, .pilot-library { color: var(--sl-color-text-accent); text-decoration: underline; text-underline-offset: .18em; }
+  .pilot-outcome, .pilot-next-card { color: var(--sl-color-white); border: 1px solid var(--sl-color-gray-5); border-radius: 1rem; background: var(--sl-color-accent-low); padding: clamp(1rem, 3vw, 1.55rem); }
+  .pilot-eyebrow { margin: 0 0 .45rem; color: var(--sl-color-text-accent); font: 700 .72rem/1.4 var(--sl-font-system-mono); letter-spacing: .09em; }
+  .pilot-outcome p:nth-child(2) { margin: .3rem 0 .8rem; font-weight: 600; font-size: 1.1rem; line-height: 1.5; max-width: 50ch; }
+  .pilot-outcome ul { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+  .pilot-outcome li { border: 1px solid var(--sl-color-gray-4); border-radius: 999px; color: var(--sl-color-white); padding: .2rem .55rem; font-size: .8rem; }
+  .pilot-button { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem .8rem; border: 1px solid transparent; border-radius: .55rem; color: var(--sl-color-text-invert); background: var(--sl-color-text-accent); font: inherit; font-weight: 700; cursor: pointer; }
+  .pilot-button:focus-visible, .pilot-next-card:focus-visible, .pilot-library:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 3px; }
+  .pilot-completion { display: flex; gap: .65rem 1rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+  .pilot-completion p { margin: 0; font-size: .86rem; color: var(--sl-color-gray-2); }
+  .pilot-next-card { display: flex; flex-direction: column; gap: .2rem; text-decoration: none; min-height: 44px; }
+  .pilot-next-card:hover strong { text-decoration: underline; text-underline-offset: .18em; }
+  .pilot-next-card strong { font-size: 1.1rem; }
+  .pilot-next-card > span:last-child { color: var(--sl-color-gray-2); font-size: .88rem; }
+  .pilot-library { display: inline-block; margin-top: 1rem; }
+  .pilot-trace {
+    --ground: var(--sl-color-black);
+    --ground-2: var(--sl-color-gray-6);
+    --ground-3: var(--sl-color-gray-5);
+    --rule: var(--sl-color-gray-5);
+    --rule-2: var(--sl-color-gray-4);
+    --text: var(--sl-color-white);
+    --text-2: var(--sl-color-gray-2);
+    --text-3: var(--sl-color-gray-3);
+    --idle: var(--sl-color-gray-3);
+    --token: #91cf86;
+    --compute: #f5c963;
+    --comm: #b9a8fd;
+    --memory: #70d2ed;
+    --error: #fb9090;
+    --memory-dim: rgb(112 210 237 / 0.23);
+    --font-mono: ui-monospace, monospace;
+    --font-sans: var(--sl-font);
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    min-width: 0;
+  }
+  :global([data-theme="light"]) .pilot-trace {
+    --token: #215c25;
+    --compute: #80500c;
+    --comm: #5b37a3;
+    --memory: #175873;
+    --error: #9e2424;
+    --memory-dim: rgb(23 88 115 / 0.18);
+  }
+  .pilot-trace :global(.k-compute) { --k: var(--compute); }
+  .pilot-trace :global(.k-memory) { --k: var(--memory); }
+  .pilot-trace :global(.k-token) { --k: var(--token); }
+  .pilot-trace :global(.k-comm) { --k: var(--comm); }
+  .pilot-trace :global(.k-idle) { --k: var(--idle); }
+  .pilot-trace :global(.t-btn) { width: 44px; height: 44px; }
+  .pilot-trace :global(.t-ruler button) { min-height: 44px; }
+  .pilot-trace :global(.t-btn:focus-visible), .pilot-trace :global(.t-ruler button:focus-visible) { outline: 2px solid var(--sl-color-text-accent); outline-offset: -2px; }
+  @media (max-width: 42rem) {
+    .pilot-trace :global(.transport) { flex-wrap: wrap; gap: .15rem .55rem; }
+    .pilot-trace :global(.t-ruler) { flex: 1 0 100%; }
+  }
+</style>
