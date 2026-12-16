@@ -1,0 +1,31 @@
+---
+title: "Where did 245 milliseconds go?"
+description: "Separate the wait for the first token from the pace of later tokens."
+---
+
+import StepThroughRequest from '../../../components/StepThroughRequest.astro';
+
+You send a message. The screen stays blank, then the answer arrives steadily. Where should you look first? This browser simulation uses illustrative timestamps. It sends no prompt and does not measure your computer.
+
+## Predict
+
+Choose one before opening the trace: the wait **before** the first visible token, or the time **between** later tokens?
+
+## Try
+
+Advance to steps 4 and 5. The queue ends at 95 ms and prompt processing ends at 215 ms, so the **prefill** segment takes 120 ms. Advance to steps 6 through 8. The first visible token arrives at 245 ms, and the sixteenth at 620 ms. Read the labels rather than timing the animation.
+
+<StepThroughRequest />
+
+## Check your understanding
+
+<details>
+<summary>Reveal the answer</summary>
+
+**Time to first token (TTFT): 245 ms.** **Mean time per output token after the first (TPOT): (620 − 245) ÷ 15 = 25 ms.** **Prefill: 215 − 95 = 120 ms.** They measure different things. In this trace, investigate before the first token: prefill is the largest labeled part of that wait. This doesn't prove the wait is excessive for a live service.
+
+</details>
+
+## Save your evidence
+
+Write one sentence naming the part you would investigate and why. No setup or GPU evidence is expected here.
