@@ -3,35 +3,42 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CourseWaterfall from '../../components/site/CourseWaterfall.astro';
 import LessonTrack from '../../components/site/LessonTrack.astro';
-import { modules, parts, flatLessons, totalMinutes } from '../../data/course';
+import { modules, parts, flatLessons } from '../../data/course';
 import { url } from '../../site';
 
 const all = await getCollection('lessons');
 const available = new Set(all.map((e) => e.id));
-const first = flatLessons[0];
 const trackNames: Record<string, string> = { core: 'Core path', runtime: 'Runtime depth', scale: 'Scale depth', research: 'Engine & research depth', build: 'Build with it' };
 ---
-<Base title="Course map" description="Every module and lesson of Tokens per Second, drawn as one timeline.">
+<Base title="Course map" description="Follow one chat request, choose a learning path, or browse the full course map.">
   <div class="page">
     <header class="head">
-      <h1>The course map</h1>
+      <h1>Learn LLM serving</h1>
       <p class="lead">
-        {modules.length} modules, {flatLessons.length} lessons, about {Math.round(totalMinutes / 60)} hours. Everyone takes the trunk, then the course forks: build products with an LLM, or make serving fast. Each row is a module.
-        Your finished lessons fill in, and a flag marks where you stopped.
+        Why is there a pause before the first word of a reply? Step through one chat message
+        and see if you can spot where it waits in line. All you need is a browser.
       </p>
-      <a class="btn" href={url(first.href)} data-resume data-resume-alt>Start at {first.code}: {first.title}</a>
+      <div class="actions">
+        <a class="btn" href={url('learn/big-picture/press-enter/#one-request-in-slow-motion')} data-resume data-resume-alt>Start here: trace a message</a>
+        <a href="#course-map">Browse the full course map</a>
+      </div>
     </header>
 
-    <CourseWaterfall />
-
     <section class="paths">
-      <h2>Which path is yours?</h2>
+      <h2>What do you want to do?</h2>
+      <p>New to this? Start with <a href="#part-1">Foundations</a>. If you know the basics, jump to your goal.</p>
       <div class="path-grid">
-        <p><strong>AI engineer.</strong> Part 1, then Part B: prompting, evaluation, RAG, agents, finetuning, data and production apps.</p>
-        <p><strong>Applied inference engineer.</strong> Part 1, then Parts 2 to 4 and 7. Serve models well on one GPU, then run them in production.</p>
-        <p><strong>Performance or distributed engineer.</strong> Add Part 5 (kernels, FlashAttention, compilation, speculative decoding) and Part 6 (parallelism, MoE, long context, disaggregation).</p>
-        <p><strong>Engine builder.</strong> Everything, finishing with Part 8, where you build your own mini vLLM and reproduce research.</p>
+        <p><strong><a href="#part-2">Serve a model</a></strong>Learn how a model generates a reply, serve many users on one GPU, then take it to production. Parts 2–4 and 7.</p>
+        <p><strong><a href="#part-9">Build an AI app</a></strong>Connect a model to your data, give it tools and test its answers. Part B.</p>
+        <p><strong><a href="#part-5">Speed up inference</a></strong>Find slow GPU operations and split the work across multiple GPUs. Parts 5 and 6.</p>
+        <p><strong><a href="#part-8">Build a serving engine</a></strong>Put the pieces together in a small version of vLLM and reproduce a research result. Part 8.</p>
       </div>
+    </section>
+
+    <section id="course-map">
+      <h2>The full course map</h2>
+      <p>Each row is a module. Select one to see its lessons. A flag marks where you stopped.</p>
+      <CourseWaterfall />
     </section>
 
     {parts.map((p) => (
@@ -75,9 +82,12 @@ const trackNames: Record<string, string> = { core: 'Core path', runtime: 'Runtim
   .head { max-width: 760px; margin-bottom: 3rem; }
   h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); margin-bottom: 1rem; }
   .lead { color: var(--text-2); font-size: 1.08rem; margin-bottom: 1.6rem; }
-  .paths { margin: 4.5rem 0 1rem; }
-  .paths h2 { font-size: 1.9rem; margin-bottom: 1.2rem; }
-  .path-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem 2.4rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .actions .btn { line-height: 1.35; }
+  .paths { margin-bottom: 3rem; }
+  .paths h2, #course-map h2 { font-size: 1.9rem; margin-bottom: 0.6rem; }
+  .paths > p, #course-map > p { color: var(--text-2); }
+  .path-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1.2rem 2rem; }
   .path-grid p { margin: 0; color: var(--text-2); font-size: 0.93rem; border-top: 1px solid var(--rule); padding-top: 0.8rem; }
   .path-grid strong { color: var(--text); display: block; margin-bottom: 0.2rem; }
   .part { margin-top: 5rem; }
@@ -93,6 +103,9 @@ const trackNames: Record<string, string> = { core: 'Core path', runtime: 'Runtim
   .tag { font-size: 0.86rem; color: var(--text-2); margin: 0 0 0.4rem; }
   .mmeta { font-size: 0.75rem; color: var(--text-3); margin: 0; font-family: var(--font-mono); }
   .mmeta :global(.is-complete) { color: var(--token); }
-  .mod-track { padding-top: 0.2rem; }
+  .mod-track { min-width: 0; padding-top: 0.2rem; }
+  /* Let long modules wrap rather than pushing later lessons off the screen. */
+  .mod-track :global(.ltrack) { flex-wrap: wrap; row-gap: 0.5rem; }
+  .mod-track :global(.ls) { min-width: min(100%, 6rem); overflow-wrap: anywhere; }
   @media (max-width: 800px) { .mod { grid-template-columns: 1fr; } .page { padding: 2rem 16px 0; } }
 </style>
