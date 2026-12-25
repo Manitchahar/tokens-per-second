@@ -250,12 +250,12 @@ def decode_step(m, batch=16, ctx=1024, iters=15):
 print(f"{'precision':>10} {'decode step ms':>16} {'relative':>10}")
 base_t = None
 for dt, name in [(torch.float32, "fp32"), (torch.float16, "fp16"), (torch.bfloat16, "bf16")]:
-    import copy
-    m2 = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=dt).cuda().eval()
+    # fp32 is already loaded as `model`. Loading it again would only cost time and memory.
+    m2 = model if dt == torch.float32 else AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=dt).cuda().eval()
     t = decode_step(m2)
     if base_t is None: base_t = t
     print(f"{name:>10} {t*1e3:>15.2f} {t/base_t:>9.2f}x")
-    del m2
+    del m2                       # drops only this name; `model` stays loaded
     torch.cuda.empty_cache()
 
 print("""
@@ -311,7 +311,7 @@ import copy
 print(f"\n{'precision':>10} {'perplexity':>12} {'vs fp32':>10}")
 p0 = None
 for dt, name in [(torch.float32, "fp32"), (torch.float16, "fp16")]:
-    m2 = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=dt).cuda().eval()
+    m2 = model if dt == torch.float32 else AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=dt).cuda().eval()
     p = perplexity(m2, cids)
     if p0 is None: p0 = p
     print(f"{name:>10} {p:>12.3f} {p/p0:>9.4f}x")
@@ -324,6 +324,7 @@ m4 = copy.deepcopy(model)
 quantize_model_(m4, 4, 128)
 p4 = perplexity(m4, cids)
 print(f"{'INT4 g128':>10} {p4:>12.3f} {p4/p0:>9.4f}x")
+del m4; torch.cuda.empty_cache()
 print("""
 A few percent on perplexity is the normal signature of 4-bit weights on a small model.
 Whether that is acceptable is not something this notebook can decide for you — that is
@@ -384,7 +385,7 @@ for ctx in [512, 2048, 8192]:
 
 # %%
 rows = []
-base = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=torch.float32).cuda().eval()
+base = model                     # still the unmodified fp32 weights: every change above was made on a copy
 ppl_ref = perplexity(base, cids)
 t_ref = decode_step(base)
 for label, bits, group in [("fp32", 32, 128), ("INT8 g128", 8, 128), ("INT4 g128", 4, 128)]:
