@@ -211,25 +211,35 @@ print(f"warm-up gap   : {first - steady:6.2f} s  ({(first/steady - 1) * 100:.0f}
 # %% [markdown]
 # ## 5. The page cache, demonstrated
 #
-# Start a *second* server on the same node with the weights already in the OS
-# page cache, and compare creation-to-ready. Expect the second to be
+# Stop the server and start it again on the same node, with the weights already in
+# the OS page cache, and compare creation-to-ready. Expect the second start to be
 # substantially faster — and remember that this is exactly why you must measure
 # cold starts on a node you have deliberately emptied.
+#
+# The first server has to stop first. Each one asks for 85% of the GPU, so two of
+# them cannot fit on one card. Memory is the real ceiling, as Lesson 8 said.
 
 # %%
-PORT2 = 8001
+proc.send_signal(signal.SIGTERM)
+try:
+    proc.wait(timeout=90)
+    print("first server stopped cleanly (SIGTERM accepted)")
+except subprocess.TimeoutExpired:
+    proc.kill(); proc.wait(); print("first server had to be killed")
+time.sleep(5)          # let the port and the GPU memory come back
+
 t1 = time.time()
 log2 = open("/tmp/vllm_start2.log", "w")
-proc2 = subprocess.Popen(
+proc = subprocess.Popen(
     [sys.executable, "-m", "vllm.entrypoints.openai.api_server",
-     "--model", MODEL, "--port", str(PORT2), "--max-model-len", "2048",
+     "--model", MODEL, "--port", str(PORT), "--max-model-len", "2048",
      "--gpu-memory-utilization", "0.85", "--enforce-eager"],
     stdout=log2, stderr=subprocess.STDOUT, text=True,
 )
 
-while not health(PORT2):
-    if proc2.poll() is not None:
-        break
+while not health():
+    if proc.poll() is not None:
+        raise SystemExit("server exited during the second startup; read /tmp/vllm_start2.log")
     time.sleep(1)
 
 t_ready2 = time.time() - t1
@@ -239,17 +249,7 @@ print(f"second start: {t_ready2:6.1f} s   (weights already in page cache)")
 print(f"speedup      : {t_ready / t_ready2:.2f}x  on identical hardware and arguments")
 
 # %% [markdown]
-# Both servers are now holding 16 GB of GPU memory budget between them, so we
-# shut the second one down immediately. (If this OOMs on your Colab session,
-# that is itself a useful reminder of Lesson 8: memory is the real ceiling.)
-
-# %%
-proc2.send_signal(signal.SIGTERM)
-try:
-    proc2.wait(timeout=90)
-    print("second server stopped cleanly (SIGTERM accepted)")
-except subprocess.TimeoutExpired:
-    proc2.kill(); print("second server had to be killed")
+# The second server stays up. The next sections use it.
 
 # %% [markdown]
 # ## 6. Compute your drain timeout
@@ -343,11 +343,12 @@ if health() is False:
     time.sleep(3)
     if not health():
         t2 = time.time()
+        log3 = open("/tmp/vllm_start3.log", "w")   # a file, not a pipe, for the same reason as above
         proc = subprocess.Popen(
             [sys.executable, "-m", "vllm.entrypoints.openai.api_server",
              "--model", MODEL, "--port", str(PORT), "--max-model-len", "2048",
              "--gpu-memory-utilization", "0.85", "--enforce-eager"],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+            stdout=log3, stderr=subprocess.STDOUT, text=True,
         )
         while not health():
             if proc.poll() is not None:

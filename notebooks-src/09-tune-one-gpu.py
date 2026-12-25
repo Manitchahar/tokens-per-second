@@ -71,6 +71,12 @@ for util in (0.60, 0.85, 0.90):
 # %%
 def start_server(extra_args, log="vllm_sweep.log", timeout=900):
     """Start `vllm serve` with extra_args; return (process, log text)."""
+    try:
+        requests.get(f"http://localhost:{PORT}/health", timeout=2)
+    except requests.RequestException:
+        pass                   # nothing answers, so the port is free
+    else:
+        raise RuntimeError(f"port {PORT} already has a server; stop it first or you will measure the old one")
     if os.path.exists(log):
         os.remove(log)
     cmd = ["vllm", "serve", MODEL, "--port", str(PORT), "--disable-log-requests",
@@ -254,6 +260,8 @@ else:
 # flag only matters when prompts are long. Measure it with a deliberately long prompt.
 
 # %%
+stop_server(proc)      # the baseline holds the port and 90% of the GPU, so it has to go first
+
 LONG = PROMPT * 8
 long_tokens = len(TOK(LONG)["input_ids"])
 print(f"long prompt is about {long_tokens} tokens")
@@ -277,8 +285,6 @@ for budget in (2048, 512):
 # And notice the second effect: that long prompt also needs many more KV blocks, so at
 # `max_model_len 4096` your worst-case concurrency is a quarter of what it is at 1,024.
 # The memory lesson from 09.1, showing up again.
-
-stop_server(proc)
 
 # %% [markdown]
 # ## Your turn
