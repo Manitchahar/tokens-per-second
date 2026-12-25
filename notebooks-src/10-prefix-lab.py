@@ -101,7 +101,8 @@ print("prompt hurts: it holds the GPU for a time proportional to its token count
 # Compare dtypes: FP32 vs BF16 vs FP16. Fewer bits per weight means more math per byte.
 print(f"\n{'dtype':>10} {'prefill 2048 ms':>18} {'us/token':>10}")
 for dt, name in [(torch.float32, "fp32"), (torch.float16, "fp16"), (torch.bfloat16, "bf16")]:
-    m = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=dt).cuda().eval()
+    # fp32 is already loaded as `model`. Loading it again would only cost time and memory.
+    m = model if dt == torch.float32 else AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype=dt).cuda().eval()
     ids = torch.randint(1000, 50000, (1, 2048), device="cuda")
     t = bench(lambda: m(ids), iters=20)
     print(f"{name:>10} {t*1e3:>18.2f} {t*1e6/2048:>10.2f}")
